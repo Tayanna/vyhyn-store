@@ -38,7 +38,7 @@ h1,h2{font-weight:400;font-size:clamp(28px,3vw,43px);line-height:1.18;letter-spa
 .icn{display:none}
 
 .hero{position:relative;height:calc(100svh - 43px);min-height:600px;max-height:1080px;background:linear-gradient(#2c4358,#748696 45%,#c5d1dc 78%,#eef7fe);overflow:hidden;display:block}
-.fig{position:absolute;left:50%;top:11.6%;height:97%;aspect-ratio:880/1802;translate:-50%;animation:rise 1.3s var(--ease) both}.fig img,.fig canvas{position:absolute;left:0;top:0;width:100%;height:auto;max-width:none}.fig canvas{left:20.4545%;width:59.0909%}.fig.live .st{opacity:0}.fig:not(.live) .bd,.fig:not(.live) canvas{opacity:0}
+.fig{position:absolute;left:50%;top:11.6%;height:97%;aspect-ratio:880/1802;translate:-50%;animation:rise 1.3s var(--ease) both}.fig img{position:absolute;left:0;top:0;width:100%;height:auto;max-width:none}
 @keyframes rise{from{opacity:0;transform:translateY(46px)}}
 .hero .cap{position:absolute;left:var(--g);bottom:28px;color:var(--ink)}
 .hero .cap b{display:block;font-weight:400;font-size:clamp(28px,3vw,43px);line-height:1.1;letter-spacing:-.05em;text-transform:uppercase}
