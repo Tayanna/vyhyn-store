@@ -193,3 +193,4 @@ select{appearance:none;-webkit-appearance:none;background:transparent url("data:
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition-duration:.01ms!important}.drop{overflow-x:auto}}
 input[type=search]::-webkit-search-cancel-button{display:none}
+@media(max-width:359px){.bar{font-size:12px;letter-spacing:-.03em}.tools{font-size:13px;gap:10px}.tools select{min-width:0}.hero .cap b{font-size:24px;white-space:nowrap}.hero .cap .lnk{font-size:15px;white-space:nowrap}}
