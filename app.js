@@ -41,8 +41,11 @@ addEventListener('storage',paint);addEventListener('pageshow',paint);
 // cards
 const card=p=>{const sum=Object.values(p.stock).reduce((a,b)=>a+b,0);return `<article class="p"><div class="ph"><img src="img/${p.id}-1.webp" alt="${p.name}, ${p.color.toLowerCase()}" loading="lazy" width="890" height="1080"><img class="b" src="img/${p.id}-2.webp" alt="" loading="lazy"></div><h3><a href="${p.id}.html">${p.name}</a></h3><p class="pr">${money(p.price)}</p><div class="top">${sum<=3?`<span class="flag">Залишилось ${sum}</span>`:''}<div class="quick" role="group" aria-label="Швидко додати: ${p.name}">${['S','M','L'].map(s=>`<button data-add="${p.id}" data-s="${s}" ${p.stock[s]?'':'disabled'} aria-label="Додати розмір ${s}">${s}</button>`).join('')}</div></div></article>`};
 $$('[data-cards]').forEach(g=>g.innerHTML=g.dataset.cards.split(',').map(i=>card(by(i))).join(''));
-// search
-const fi=$('#find input'),fr=$('#find .grid'),fs=()=>{const q=fi.value.trim().toLowerCase(),r=q?D.filter(p=>(p.name+' '+p.cat+' '+p.color+' '+p.fabric).toLowerCase().includes(q)):D.slice(0,6);fr.innerHTML=r.length?r.slice(0,12).map(card).join(''):`<div class="empty"><p>За запитом «${esc(fi.value.trim())}» нічого не знайшли</p></div>`;$('#find .cnt').textContent=q?'Знайдено: '+r.length:'Популярне зараз'};
+// search: word endings and one typo are forgiven
+const stem=w=>w.length>4?w.replace(/(ами|ями|ого|ому|ові|ею|ою|ій|ий|ах|ях|ів|ок|а|я|и|і|у|ю|о|е|ь|й)$/,''):w;
+const near=(a,b)=>{if(Math.abs(a.length-b.length)>1)return false;if(a.length===b.length){const d=[...a].map((c,i)=>c===b[i]?-1:i).filter(i=>i>=0);return d.length<2||d.length===2&&d[1]===d[0]+1&&a[d[0]]===b[d[1]]&&a[d[1]]===b[d[0]]}const[s,l]=a.length<b.length?[a,b]:[b,a];let i=0;while(i<s.length&&s[i]===l[i])i++;return s.slice(i)===l.slice(i+1)};
+const find=q=>{const ws=q.split(/\s+/).map(stem),bag=D.map(p=>(p.name+' '+p.cat+' '+p.color+' '+p.fabric).toLowerCase().split(/[^а-яіїєґ’'a-z]+/).filter(Boolean).map(stem));const hit=f=>D.filter((p,i)=>ws.every(w=>bag[i].some(b=>f(b,w))));const r=hit((b,w)=>b.startsWith(w)||w.length>3&&b.includes(w));return r.length?r:hit((b,w)=>w.length>3&&near(b,w))};
+const fi=$('#find input'),fr=$('#find .grid'),fs=()=>{const q=fi.value.trim().toLowerCase(),r=q?find(q):D.slice(0,6);fr.innerHTML=r.length?r.slice(0,12).map(card).join(''):`<div class="empty"><p>За запитом «${esc(fi.value.trim())}» нічого не знайшли</p></div>`;$('#find .cnt').textContent=q?'Знайдено: '+r.length:'Популярне зараз'};
 fi.oninput=fs;$$('#find .sg button').forEach(b=>b.onclick=()=>{fi.value=b.textContent;fs()});fs();
 // catalogue
 const cg=$('#catalog');if(cg){const f=$('#filter form'),so=$('#sort'),q=new URLSearchParams(location.search);
@@ -75,10 +78,17 @@ const check=f=>{let bad=null;$$('.fld',f).forEach(d=>{const i=$('input,textarea'
 $$('.fld input,.fld textarea').forEach(i=>i.addEventListener('input',()=>{const d=i.closest('.fld');if(d.classList.contains('bad')&&okf(i)){d.classList.remove('bad');i.removeAttribute('aria-invalid')}}));
 $$('.sub').forEach(f=>f.onsubmit=e=>{e.preventDefault();const i=$('input',f),v=i.value.trim().replace(/^@/,''),m=f.nextElementSibling;if(!/^[\w.]{2,30}$/.test(v)){m.textContent='Вкажіть нікнейм латиницею, наприклад @anna.k';i.focus()}else{m.textContent=`Дякуємо, @${v}. Це демосайт, тож дані нікуди не надсилаються.`;f.reset()}});
 $$('form[data-msg]').forEach(f=>f.onsubmit=e=>{e.preventDefault();if(check(f)){f.reset();toast('Дякуємо! Це демосайт, форма нікуди не надсилається.')}});
-const ch=$('#checkout form');if(ch){const sh=()=>{ship=$('[name=ship]:checked',ch).value;$('#city').hidden=ship==='show';const a=$('#addr');a.hidden=ship==='show';$('label',a).textContent=ship==='cour'?'Вулиця, будинок, квартира':'Номер відділення або поштомата';$('input',a).name=ship==='cour'?'street':'branch';const o=$('#cod');o.hidden=ship==='show';paint()};
+const ch=$('#checkout form');if(ch){const sh=()=>{ship=$('[name=ship]:checked',ch).value;$('#city').hidden=ship==='show';const a=$('#addr');a.hidden=ship==='show';$('label',a).textContent=ship==='cour'?'Вулиця, будинок, квартира':'Номер відділення або поштомата';$('input',a).name=ship==='cour'?'street':'branch';const o=$('#cod');o.hidden=ship==='show';if(o.hidden&&$('input',o).checked)$('[name=pay]',ch).checked=true;paint()};
   $$('[name=ship]',ch).forEach(i=>i.onchange=sh);$('#addr input').dataset.x='';sh();
   ch.onsubmit=e=>{e.preventDefault();$('#addr').classList.remove('bad');if(!check(ch))return;const n='V-'+String(Date.now()).slice(-6);try{sessionStorage.setItem('vyhyn-order',n)}catch(_){}store([]);location.href='dyakuyemo.html'}}
-const on=$('#onum');if(on){try{on.textContent=sessionStorage.getItem('vyhyn-order')||'V-000001'}catch(e){on.textContent='V-000001'}}
+const on=$('#onum');if(on){let n='';try{n=sessionStorage.getItem('vyhyn-order')||''}catch(e){}if(n)on.textContent=n;else{const d=$('.done');$('h1',d).textContent='Замовлень ще немає';$('p',d).textContent='Оберіть річ у колекції та оформіть замовлення, тоді тут з’явиться його номер.'}}
 $$('.drop div').forEach(d=>[...d.children].forEach(c=>{const k=c.cloneNode(true);k.setAttribute('aria-hidden','true');d.append(k)}));
 paint();
+// blocks appear one after another while the page scrolls
+const reveal=(sel,step=90)=>{$$(sel).forEach(e=>{if(e.classList.contains('rv')||e.closest('.rv'))return;const sib=[...e.parentElement.children].filter(x=>x.matches(sel));e.classList.add('rv');e.style.setProperty('--d',Math.min(sib.indexOf(e),5)*step+'ms')})};
+const show=e=>{if(e.classList.contains('in'))return;e.classList.add('in');io.unobserve(e);if(e.classList.contains('rv'))setTimeout(()=>{e.classList.remove('rv','in');e.style.removeProperty('--d')},1900)};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting||e.boundingClientRect.top<0)show(e.target)}),{rootMargin:'0px 0px -11% 0px',threshold:.01});
+const atEnd=()=>{if(innerHeight+scrollY>=document.documentElement.scrollHeight-30)$$('.rv').forEach(show)};addEventListener('scroll',atEnd,{passive:true});
+reveal('.grid .p,.rail .p,.home h2,.sec h2,.mid,.coll .d,.coll p,.coll .f,.coll .pic,.ig>*,.drop,.foot .c>*,.lk,.txt>*,.page>h1,.ttl,.duo img,.co section,.box,.info,.th,.view,.brand');
+$$('.rv').forEach(e=>io.observe(e));atEnd();
 })();
