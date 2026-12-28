@@ -92,3 +92,13 @@ const atEnd=()=>{if(innerHeight+scrollY>=document.documentElement.scrollHeight-3
 reveal('.grid .p,.rail .p,.home h2,.sec h2,.mid,.coll .d,.coll p,.coll .f,.coll .pic,.ig>*,.drop,.foot .c>*,.lk,.txt>*,.page>h1,.ttl,.duo img,.co section,.box,.info,.th,.view,.brand');
 $$('.rv').forEach(e=>io.observe(e));atEnd();
 })();
+// hero: the model turns her head after the pointer
+(()=>{const fig=document.querySelector('.fig');if(!fig||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+const cv=fig.querySelector('canvas'),x=cv.getContext('2d'),sh=new Image(),hero=fig.parentElement,W=520,H=568,C=7;let at=C,to=C,raf=0,last=0;
+const draw=()=>{x.clearRect(0,0,W,H);x.drawImage(sh,Math.round(at)*W,0,W,H,0,0,W,H)};
+const step=t=>{const k=Math.max(1,Math.min(50,t-last));last=t;const d=to-at,m=k*(.012+.0035*Math.abs(d));at=Math.abs(d)<=m?to:at+Math.sign(d)*m;draw();raf=at===to?0:requestAnimationFrame(step)};
+const go=v=>{if(v===to)return;to=v;if(!raf){last=performance.now();raf=requestAnimationFrame(step)}};
+sh.onload=async()=>{try{await sh.decode();await fig.querySelector('.bd').decode()}catch(e){}draw();fig.classList.add('live');
+ if(matchMedia('(hover:hover)').matches){hero.addEventListener('pointermove',e=>{const r=fig.getBoundingClientRect(),d=(e.clientX-r.left-r.width/2)/r.width;const z=to===C?.13:.08;go(Math.abs(d)<z?C:d<0?0:14)});hero.addEventListener('pointerleave',()=>go(C))}
+ else{let i=0,seen=true;const s=[14,C,0,C];new IntersectionObserver(([e])=>seen=e.isIntersecting).observe(hero);setInterval(()=>{if(seen&&!document.hidden)go(s[i++%4])},2300)}};
+const load=()=>sh.src='img/hero-turn.webp';document.readyState==='complete'?load():addEventListener('load',load)})();
