@@ -99,7 +99,7 @@ h1,h2{font-weight:400;font-size:clamp(28px,3vw,43px);line-height:1.18;letter-spa
 .legal{background:#24384a;color:#e4ecf3;font-size:13px;padding:14px 0}.legal .wrap{display:flex;justify-content:space-between;gap:6px 24px;flex-wrap:wrap}.legal a{text-decoration:underline;text-underline-offset:3px}
 
 .ttl{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;padding:32px 0 28px;flex-wrap:wrap}
-.ttl h1{font-size:clamp(20px,1.7vw,24px)}.ttl h1 i{font-weight:300}.ttl small{font-size:15px;text-transform:uppercase;margin-left:12px;color:var(--soft)}
+.ttl h1{font-size:clamp(20px,1.7vw,24px)}.ttl h1 i{font-weight:300}.ttl small{font-size:14px;text-transform:uppercase;margin-left:12px;color:var(--soft)}
 .tools{display:flex;gap:24px;align-items:center;font-size:15px;text-transform:uppercase}
 .tools button{display:flex;gap:8px;align-items:center;text-transform:uppercase;min-height:44px}
 select{appearance:none;-webkit-appearance:none;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23101d29' stroke-width='1.2'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E") right center/16px no-repeat;border:0;padding:10px 24px 10px 0;text-transform:uppercase;cursor:pointer}
@@ -206,7 +206,6 @@ select{appearance:none;-webkit-appearance:none;background:transparent url("data:
  .sec{padding-top:120px}
 
  .head nav,.head .r{font-size:14px;letter-spacing:0;line-height:17px}
- body:not(.home) .head nav a,body:not(.home) .head .r button{text-transform:lowercase}
  .hero{background:linear-gradient(#223950,#f0f8ff)}
  .home .grid{padding-top:40px}.grid{gap:24px 12px}
  .p h3,.p .pr{font-size:15px;line-height:18px;letter-spacing:-.04em}.p .pr{margin-top:8px}
@@ -224,7 +223,7 @@ select{appearance:none;-webkit-appearance:none;background:transparent url("data:
  .foot ul{margin-top:15px}.foot li a{font-size:20px;line-height:20px;letter-spacing:-.07em}
  .sub{max-width:498px}.sub input,.sub button{font-size:20px;font-weight:300;letter-spacing:-.06em}
  .foot .c>div+div{padding-left:0}
- .ttl{padding:40px 0}.ttl h1{font-size:24px;letter-spacing:-.04em}.ttl small{font-size:18px;letter-spacing:-.04em;color:var(--ink);margin-left:16px}.tools{font-size:16px;letter-spacing:0}
+ .ttl{padding:40px 0}.ttl h1{font-size:24px;letter-spacing:-.04em}.ttl small{font-size:14px;letter-spacing:-.02em;color:var(--ink);margin-left:16px}.tools{font-size:14px;letter-spacing:0}
  .info h1{font-size:20px;line-height:1;letter-spacing:-.04em}.info .cost{line-height:1;letter-spacing:-.04em;margin:18px 0 44px}
  .row{font-size:20px;line-height:1;letter-spacing:-.04em;margin-bottom:12px}.row a{font-weight:300;padding:0}
  .dot{margin-bottom:32px}.info .opts span{min-height:36px;min-width:85px;padding:8px 30px;font-size:20px;line-height:20px;letter-spacing:-.04em}.info .opts{margin-bottom:10px}
