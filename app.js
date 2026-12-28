@@ -66,11 +66,17 @@ const pd=$('.pd');if(pd){const p=by(pd.dataset.id),v=$('.view img'),buy=$('#buy'
 $$('.ac button').forEach(b=>b.onclick=()=>{const d=b.closest('div'),o=d.classList.toggle('open');b.setAttribute('aria-expanded',o)});
 $$('.rh').forEach(r=>{const rail=r.nextElementSibling;$$('.arr button',r).forEach((b,i)=>b.onclick=()=>rail.scrollBy({left:(i?1:-1)*(rail.firstElementChild.offsetWidth+12),behavior:'smooth'}))});
 // looks
-const lb=$('.looks');if(lb){const L=JSON.parse(lb.dataset.looks),el=$$('.look',lb),N=el.length;let c=0,x0=null,mv=0;
-  const go=i=>{c=(i+N)%N;el.forEach((e,k)=>{let d=((k-c)%N+N)%N;if(d>N/2)d-=N;const a=Math.abs(d),w=Math.min(innerWidth,1760);e.style.transform=`translateX(${d*Math.max(170,w*.27)}px) scale(${a?.74:1})`;e.style.opacity=a>2?0:a?.38:1;e.style.zIndex=9-a;e.tabIndex=a>1?-1:0;e.setAttribute('aria-label',a?'Показати образ '+(k+1):'Обраний образ')});
+const lb=$('.looks');if(lb){const L=JSON.parse(lb.dataset.looks),el=$$('.look',lb),N=el.length;let c=0,x0=null,mv=0;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  // endless row: the look that leaves on one side slides out, and comes back in from the other side
+  const D=el.map(()=>null),put=(e,d)=>{const a=Math.abs(d);e.style.transform=`translateX(${d*Math.max(170,Math.min(innerWidth,1760)*.27)}px) scale(${a?.74:1})`;e.style.opacity=a?.38:1;e.style.zIndex=9-a};
+  const go=(i,st)=>{const p=c;c=(i+N)%N;let s=st??(((c-p)%N+N)%N);if(st===undefined&&s>N/2)s-=N;
+    el.forEach((e,k)=>{let d=((k-c)%N+N)%N;if(d>N/2)d-=N;const o=D[k];
+      if(o!==null&&s&&d!==o-s){if(!calm){const g=e.cloneNode(true);g.setAttribute('aria-hidden','true');g.tabIndex=-1;g.style.pointerEvents='none';lb.append(g);g.offsetWidth;put(g,o-s);setTimeout(()=>g.remove(),850)}
+        e.style.transition='none';put(e,d+s);e.offsetWidth;e.style.transition=''}
+      D[k]=d;put(e,d);const a=Math.abs(d);e.tabIndex=a>1?-1:0;e.setAttribute('aria-label',a?'Показати образ '+(k+1):'Обраний образ')});
     const k=L[c],t=k.ids.reduce((s,i)=>s+by(i).price,0);$('.lk p').innerHTML=`<b>${k.n}</b>${k.ids.map(i=>`<a class="und" href="${i}.html">${by(i).name}</a>`).join(' + ')}, ${money(t)}`};
-  el.forEach((e,k)=>e.onclick=()=>{if(Math.abs(mv)<8)go(k)});$$('.lk .arr button').forEach((b,i)=>b.onclick=()=>go(c+(i?1:-1)));
-  lb.onpointerdown=e=>{x0=e.clientX;mv=0};addEventListener('pointermove',e=>{if(x0!==null)mv=e.clientX-x0});addEventListener('pointerup',()=>{if(x0===null)return;x0=null;if(Math.abs(mv)>40)go(c+(mv<0?1:-1))});
+  el.forEach((e,k)=>e.onclick=v=>{if(v.detail)e.blur();if(Math.abs(mv)<8)go(k)});$$('.lk .arr button').forEach((b,i)=>b.onclick=()=>go(c+(i?1:-1),i?1:-1));
+  lb.onpointerdown=e=>{x0=e.clientX;mv=0};addEventListener('pointermove',e=>{if(x0!==null)mv=e.clientX-x0});addEventListener('pointerup',()=>{if(x0===null)return;x0=null;if(Math.abs(mv)>40)go(c+(mv<0?1:-1),mv<0?1:-1)});
   $('#lookadd').onclick=()=>{let ok=0;L[c].ids.forEach(i=>{const s=['M','S','L'].find(z=>by(i).stock[z]);if(s&&add(i,s,1))ok++});if(ok)open($('#cart'))};addEventListener('resize',()=>go(c));go(0)}
 // forms
 const okf=(i)=>{const v=i.value.trim();if(i.type==='email')return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);if(i.type==='tel')return /^(\+?38)?0\d{9}$/.test(v.replace(/[\s()-]/g,''));return v.length>1};
@@ -89,6 +95,6 @@ const reveal=(sel,step=90)=>{$$(sel).forEach(e=>{if(e.classList.contains('rv')||
 const show=e=>{if(e.classList.contains('in'))return;e.classList.add('in');io.unobserve(e);if(e.classList.contains('rv'))setTimeout(()=>{e.classList.remove('rv','in');e.style.removeProperty('--d')},1900)};
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting||e.boundingClientRect.top<0)show(e.target)}),{rootMargin:'0px 0px -11% 0px',threshold:.01});
 const atEnd=()=>{if(innerHeight+scrollY>=document.documentElement.scrollHeight-30)$$('.rv').forEach(show)};addEventListener('scroll',atEnd,{passive:true});
-reveal('.grid .p,.rail .p,.home h2,.sec h2,.mid,.coll .d,.coll p,.coll .f,.coll .pic,.ig>*,.drop,.foot .c>*,.lk,.txt>*,.page>h1,.ttl,.duo img,.co section,.box,.info,.th,.view,.brand');
+reveal('.grid .p,.rail .p,.home h2,.sec h2,.mid,.coll .d,.coll p,.coll .f,.coll .pic,.ig>*,.drop,.foot .c>*,.txt>*,.page>h1,.ttl,.duo img,.co section,.box,.info,.th,.view,.brand');
 $$('.rv').forEach(e=>io.observe(e));atEnd();
 })();
